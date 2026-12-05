@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Git Practice</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --indigo: #4f46e5;
+      --dark: #1f2937;
+      --muted: #64748b;
+      --surface: rgba(255, 255, 255, 0.94);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: var(--dark);
+      background: linear-gradient(135deg, #e0f2fe, #ddd6fe);
+    }
+
+    button, input { font: inherit; }
+
+    .page {
+      min-height: 100vh;
+      display: none;
+      opacity: 0;
+    }
+
+    .page.active {
+      display: grid;
+      opacity: 1;
+      animation: pageIn 0.55s ease-out;
+    }
+
+    #welcomePage {
+      place-items: center;
+      padding: 24px;
+    }
+
+    .welcome-card {
+      width: min(90%, 600px);
+      padding: clamp(32px, 8vw, 64px);
+      text-align: center;
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: 0 20px 50px rgba(55, 48, 163, 0.15);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .welcome-card:hover, .welcome-card:focus-visible {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 28px 60px rgba(55, 48, 163, 0.22);
+      outline: none;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 8vw, 4rem);
+    }
+
+    .welcome-card p {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: clamp(1rem, 3vw, 1.25rem);
+    }
+
+    .primary-button {
+      display: inline-block;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: var(--indigo);
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .primary-button:hover { background: #3730a3; transform: scale(1.05); }
+
+    #practicePage {
+      align-content: start;
+      padding: clamp(18px, 4vw, 40px);
+    }
+
+    .practice-shell {
+      width: min(1100px, 100%);
+      margin: auto;
+    }
+
+    .practice-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .practice-header h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); }
+
+    .back-button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--indigo);
+      background: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    #search {
+      width: 100%;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 13px 16px;
+      background: white;
+      outline: none;
+    }
+
+    #search:focus { border-color: var(--indigo); }
+
+    #category {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px;
+      background: white;
+      color: var(--dark);
+      cursor: pointer;
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .command-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 20px;
+      background: var(--surface);
+      box-shadow: 0 10px 28px rgba(55, 48, 163, 0.10);
+      animation: cardIn 0.5s both;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .command-card:nth-child(2) { animation-delay: 0.08s; }
+    .command-card:nth-child(3) { animation-delay: 0.16s; }
+    .command-card:nth-child(4) { animation-delay: 0.24s; }
+    .command-card:nth-child(5) { animation-delay: 0.32s; }
+    .command-card:nth-child(6) { animation-delay: 0.40s; }
+
+    .command-card:hover { transform: translateY(-6px); box-shadow: 0 16px 34px rgba(55, 48, 163, 0.16); }
+
+    .command-card::before {
+      content: "";
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      right: -40px;
+      top: -40px;
+      border-radius: 50%;
+      background: rgba(79, 70, 229, 0.10);
+      transition: transform 0.35s ease;
+    }
+
+    .command-card:hover::before { transform: scale(1.8); }
+
+    .category-label {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: var(--indigo);
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .command-row { display: flex; align-items: center; gap: 8px; }
+
+    code {
+      flex: 1;
+      overflow-x: auto;
+      border-radius: 8px;
+      padding: 10px;
+      color: #e2e8f0;
+      background: #1e293b;
+      font-weight: bold;
+    }
+
+    .copy-button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px;
+      color: white;
+      background: var(--indigo);
+      cursor: pointer;
+    }
+
+    .command-card p { margin: 14px 0 0; color: var(--muted); line-height: 1.5; }
+
+    .empty { grid-column: 1 / -1; text-align: center; padding: 40px; background: white; border-radius: 16px; }
+
+    @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 600px) {
+      .toolbar { grid-template-columns: 1fr; }
+      .practice-header { align-items: flex-start; }
+      .practice-header h1 { font-size: 1.7rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main id="welcomePage" class="page active">
+    <section class="welcome-card" id="enterPractice" tabindex="0" role="button" aria-label="Enter Git practice page">
+      <h1>Welcome!</h1>
+      <p>We’re glad you’re here. Learn Git commands and put them into practice.</p>
+      <button class="primary-button" type="button">Start Git Practice</button>
+    </section>
+  </main>
+
+  <main id="practicePage" class="page">
+    <div class="practice-shell">
+      <header class="practice-header">
+        <div>
+          <h1>Git Practice</h1>
+          <p>Learn, copy, and experiment.</p>
+        </div>
+        <button class="back-button" id="backButton" type="button">← Welcome</button>
+      </header>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search Git commands..." aria-label="Search Git commands">
+        <select id="category" aria-label="Filter by category">
+          <option value="all">All categories</option>
+          <option value="Setup">Setup</option>
+          <option value="Basics">Basics</option>
+          <option value="Branches">Branches</option>
+          <option value="Remote">Remote</option>
+        </select>
+      </div>
+
+      <section class="command-grid" id="commandGrid" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <script>
+    const commands = [
+      { category: 'Setup', command: 'git init', description: 'Creates a new Git repository in your current folder.' },
+      { category: 'Setup', command: 'git config --global user.name "Your Name"', description: 'Sets your name for commits on this computer.' },
+      { category: 'Basics', command: 'git status', description: 'Shows changed, staged, and untracked files.' },
+      { category: 'Basics', command: 'git add .', description: 'Stages all changes in the current directory.' },
+      { category: 'Basics', command: 'git commit -m "Your message"', description: 'Saves staged changes with a descriptive message.' },
+      { category: 'Basics', command: 'git log --oneline', description: 'Displays a short history of commits.' },
+      { category: 'Branches', command: 'git branch', description: 'Lists local branches and highlights the active branch.' },
+      { category: 'Branches', command: 'git switch -c feature-name', description: 'Creates a new branch and switches to it.' },
+      { category: 'Branches', command: 'git switch main', description: 'Switches to the main branch.' },
+      { category: 'Remote', command: 'git remote -v', description: 'Shows the URLs for configured remote repositories.' },
+      { category: 'Remote', command: 'git push origin main', description: 'Uploads your main branch commits to the origin remote.' },
+      { category: 'Remote', command: 'git pull', description: 'Downloads and merges changes from the remote branch.' }
+    ];
+
+    const welcomePage = document.getElementById('welcomePage');
+    const practicePage = document.getElementById('practicePage');
+    const enterPractice = document.getElementById('enterPractice');
+    const backButton = document.getElementById('backButton');
+    const commandGrid = document.getElementById('commandGrid');
+    const search = document.getElementById('search');
+    const category = document.getElementById('category');
+
+    function showPage(pageToShow, pageToHide) {
+      pageToHide.classList.remove('active');
+      pageToShow.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function enterPracticePage() {
+      showPage(practicePage, welcomePage);
+      search.focus();
+    }
+
+    enterPractice.addEventListener('click', enterPracticePage);
+    enterPractice.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        enterPracticePage();
+      }
+    });
+
+    backButton.addEventListener('click', () => showPage(welcomePage, practicePage));
+
+    function renderCommands() {
+      const term = search.value.toLower.trim();
+      const selectedCategory = category.value;
+      const filtered = commands.filter(item => {
+        const matchesText = `${item.command} ${item.description}`.toLowerCase().includes(term);
+        return matchesText && (selectedCategory === 'all' || item.category === selectedCategory);
+      });
+
+      if (!filtered.length) {
+        commandGrid.innerHTML = '<div class="empty">No commands found. Try another search.</div>';
+        return;
+      }
+
+      commandGrid.innerHTML = filtered.map(item => `
+        <article class="command-card">
+          <span class="category-label">${item.category}</span>
+          <div class="command-row">
+            <code>${item.command}</code>
+            <button class="copy-button" type="button" data-command="${item.command.replace(/"/g, '&quot;')}" aria-label="Copy ${item.command}">Copy</button>
+          </div>
+          <p>${item.description}</p>
+        </article>
+      `).join('');
+    }
+
+    commandGrid.addEventListener('click', async event => {
+      const button = event.target.closest('.copy-button');
+      if (!button) return;
+      await navigator.clipboard.writeText(button.dataset.command);
+      button.textContent = 'Copied!';
+      setTimeout(() => { button.textContent = 'Copy'; }, 1200);
+    });
+
+    search.addEventListener('input', renderCommands);
+    category.addEventListener('change', renderCommands);
+    renderCommands();
+  </script>
+</body>
+</html>
